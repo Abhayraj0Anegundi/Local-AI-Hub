@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY AI HUB</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #0f1115; color: #e7e9ee; font: 15px/1.55 "Segoe UI", system-ui, sans-serif; padding: 48px 24px; }
+  main { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 28px; letter-spacing: .14em; font-weight: 600; }
+  .sub { color: #8b93a3; margin: 4px 0 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
+  section { background: #171a21; border: 1px solid #262b36; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-size: 13px; letter-spacing: .12em; color: #7aa2ff; font-weight: 600; }
+  p { color: #a9b0be; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  button { background: #2f5bd0; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font: inherit; cursor: pointer; }
+  button:hover { background: #3a6ae6; }
+  button.second { background: #252a35; }
+  button.second:hover { background: #303746; }
+  button:focus-visible { outline: 2px solid #9db9ff; outline-offset: 2px; }
+  ul { list-style: none; padding: 0; }
+  li { font-family: Consolas, monospace; background: #10131a; border: 1px solid #262b36; border-radius: 6px; padding: 5px 10px; margin-bottom: 6px; }
+  .state { font-size: 13px; color: #8b93a3; }
+  .state::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #6b7280; margin-right: 7px; }
+  .state.up::before { background: #35c27a; }
+  .state.down::before { background: #e5636b; }
+  #message { min-height: 24px; margin-top: 18px; color: #a9b0be; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MY AI HUB</h1>
+  <div class="sub">Everything runs on this laptop.</div>
+
+  <div class="grid">
+    <section>
+      <h2>AI CHAT</h2>
+      <p>Open WebUI. Pick any of your three local models from the selector at the top of a chat.</p>
+      <div class="actions"><button data-action="chat">Open WebUI</button></div>
+    </section>
+
+    <section>
+      <h2>AI CODING</h2>
+      <p>Cursor and your Cline-Test workspace. For Cline, open the workspace, then click the Cline icon in the left sidebar (it may be in the drop-down arrow menu).</p>
+      <div class="actions">
+        <button data-action="cline">Open Cline-Test (Cline)</button>
+        <button data-action="cursor" class="second">Open Cursor</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>AI MANAGEMENT</h2>
+      <p>OmniRoute dashboard: providers, API keys and request logs.</p>
+      <div class="state" id="omniroute">Checking OmniRoute&#8230;</div>
+      <div class="actions"><button data-action="omniroute">Open OmniRoute</button></div>
+    </section>
+
+    <section>
+      <h2>LOCAL MODELS</h2>
+      <div class="state" id="ollama">Checking Ollama&#8230;</div>
+      <ul id="models">
+        <li>qwen2.5-coder:7b</li>
+        <li>qwen3.5:4b</li>
+        <li>deepseek-r1:7b</li>
+      </ul>
+      <div class="actions"><button data-action="ollama">Open Ollama</button></div>
+    </section>
+  </div>
+
+  <div id="message" role="status"></div>
+</main>
+<script>
+const token = "__TOKEN__";
+const message = document.getElementById("message");
+
+document.querySelectorAll("button[data-action]").forEach(button => {
+  button.addEventListener("click", async () => {
+    message.textContent = "Opening…";
+    try {
+      const r = await fetch("/launch/" + button.dataset.action, { method: "POST", headers: { "X-Hub-Token": token } });
+      const body = await r.json();
+      message.textContent = r.ok ? "Opened." : body.error;
+    } catch {
+      message.textContent = "The hub is not running. Open it again from the MY AI HUB desktop shortcut.";
+    }
+  });
+});
+
+function show(id, name, up, hint) {
+  const el = document.getElementById(id);
+  el.className = "state " + (up ? "up" : "down");
+  el.textContent = up ? name + " is running" : name + " is not running. " + hint;
+}
+
+async function refresh() {
+  try {
+    const s = await (await fetch("/status")).json();
+    show("ollama", "Ollama", s.ollama, "Click Open Ollama.");
+    show("omniroute", "OmniRoute", s.omniroute, "Run \"omniroute\" in a terminal.");
+    if (s.models.length) {
+      const list = document.getElementById("models");
+      list.replaceChildren(...s.models.map(name => {
+        const li = document.createElement("li");
+        li.textContent = name;
+        return li;
+      }));
+    }
+  } catch { /* hub stopped; the buttons report it */ }
+}
+refresh();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>
