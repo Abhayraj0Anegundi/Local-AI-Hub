@@ -1,6 +1,6 @@
 # Local AI Hub
 
-A locally hosted multi-model AI workspace integrating Open WebUI, Ollama, OmniRoute and Cline for AI chat and assisted software development.
+A locally hosted, multi-model AI workspace integrating Open WebUI, Ollama, OmniRoute and Cline for AI chat and **agent-assisted software development**.
 
 This project **integrates existing software**. I did not develop Open WebUI, Ollama, OmniRoute, Cline, Cursor or any of the models. My work is the installation, integration, configuration, testing and local deployment on a Windows 11 laptop, plus a small launcher page that ties the pieces together.
 
@@ -9,7 +9,7 @@ This project **integrates existing software**. I did not develop Open WebUI, Oll
 ## What it does
 
 - **AI chat:** Open WebUI talks directly to Ollama, with a choice of three local models.
-- **Assisted coding:** Cline, inside Cursor, reaches the same models through OmniRoute's authenticated, OpenAI-compatible API.
+- **Agent-assisted coding:** Cline, inside Cursor, reaches the same models through OmniRoute's authenticated, OpenAI-compatible API.
 - **One launcher:** the "MY AI HUB" page opens each tool and shows whether Ollama and OmniRoute are running.
 
 ## Architecture
